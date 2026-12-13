@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>N&T Sorteador</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:24px 16px;
+ background:#090909;color:white;
+ font-family:Arial,sans-serif;
+}
+.container{max-width:480px;margin:auto}
+header{text-align:center;margin:20px 0 30px}
+.logo{font-size:35px;font-weight:900;color:#e6b84b}
+h1{font-size:27px;margin:8px 0}
+.sub{color:#aaa;font-size:14px}
+.card{
+ background:#171717;border:1px solid #38312a;
+ border-radius:18px;padding:20px;margin-bottom:18px
+}
+label{display:block;margin:15px 0 8px;font-weight:bold}
+input,textarea{
+ width:100%;padding:14px;border-radius:10px;
+ border:1px solid #555;background:#090909;
+ color:white;font-size:15px;
+}
+textarea{height:130px;resize:vertical}
+button{
+ width:100%;padding:15px;border:0;
+ border-radius:11px;font-size:16px;
+ font-weight:bold;cursor:pointer;margin-top:14px
+}
+.gold{background:#e6b84b;color:#111}
+.secondary{background:#292929;color:white}
+.stats{display:flex;gap:10px;margin-top:15px}
+.stat{
+ flex:1;background:#242424;padding:15px;
+ border-radius:12px;text-align:center
+}
+.number{font-size:26px;color:#e6b84b;font-weight:bold}
+.small{font-size:12px;color:#aaa;margin-top:5px}
+#winner{
+ display:none;text-align:center;
+ padding:24px;background:#272014;
+ border:1px solid #e6b84b;border-radius:15px;
+ margin-top:18px
+}
+#winnerName{font-size:25px;color:#e6b84b;font-weight:bold}
+li{padding:9px;border-bottom:1px solid #333}
+.note{font-size:12px;color:#aaa;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+ <div class="logo">N&T</div>
+ <h1>SORTEADOR</h1>
+ <div class="sub">O seu sorteio de um jeito fácil! 🍀</div>
+</header>
+
+<section class="card">
+ <h2>🎁 Novo sorteio</h2>
+ <label>Link da publicação do Instagram</label>
+ <input id="postLink" placeholder="Cole o link da publicação aqui">
+
+ <button class="secondary" onclick="instagramInfo()">
+ BUSCAR COMENTÁRIOS
+ </button>
+
+ <p class="note">
+ A conexão automática com o Instagram será ativada após
+ configurar a integração oficial da Meta.
+ </p>
+</section>
+
+<section class="card">
+ <h3>👥 Participantes</h3>
+ <label>Lista de usuários do Instagram</label>
+ <textarea id="participants" placeholder="@usuario1
+@usuario2
+@usuario3"></textarea>
+ <p class="note">
+ Para testar nesta versão, cole um nome de usuário por linha.
+ Perfis repetidos serão contados apenas uma vez.
+ </p>
+ <button class="gold" onclick="loadParticipants()">
+ ORGANIZAR PARTICIPANTES
+ </button>
+
+ <div class="stats">
+  <div class="stat">
+   <div class="number" id="total">0</div>
+   <div class="small">Nomes únicos</div>
+  </div>
+  <div class="stat">
+   <div class="number">1</div>
+   <div class="small">Chance por pessoa</div>
+  </div>
+ </div>
+</section>
+
+<section class="card">
+ <h3>🏆 Realizar sorteio</h3>
+ <button class="gold" onclick="drawWinner()">
+ SORTEAR GANHADOR
+ </button>
+ <div id="winner">
+  <div>🎉 GANHADOR(A) 🎉</div>
+  <p id="winnerName"></p>
+  <button class="secondary" onclick="hideWinner()">FECHAR</button>
+ </div>
+</section>
+
+<section class="card">
+ <h3>📜 Histórico</h3>
+ <ul id="history">
+  <li>Nenhum sorteio realizado.</li>
+ </ul>
+</section>
+
+<footer class="sub" style="text-align:center;padding:20px">
+ N&T STORE © 2026
+</footer>
+</div>
+
+<script>
+let users=[];
+
+function instagramInfo(){
+ const link=document.getElementById("postLink").value.trim();
+ if(!link){
+  alert("Cole primeiro o link da publicação.");
+  return;
+ }
+ alert("A integração oficial com o Instagram ainda precisa ser configurada. Por enquanto, você pode inserir os participantes manualmente.");
+}
+
+function loadParticipants(){
+ const text=document.getElementById("participants").value;
+ const names=text.split(/\n|,/)
+  .map(x=>x.trim())
+  .filter(x=>x.length>0)
+  .map(x=>x.startsWith("@")?x:"@"+x);
+
+ users=[...new Map(names.map(x=>[x.toLowerCase(),x])).values()];
+ document.getElementById("total").textContent=users.length;
+ document.getElementById("winner").style.display="none";
+ alert(users.length+" participantes únicos organizados!");
+}
+
+function drawWinner(){
+ if(users.length===0){
+  alert("Adicione os participantes primeiro!");
+  return;
+ }
+ const winner=users[Math.floor(Math.random()*users.length)];
+ document.getElementById("winnerName").textContent=winner;
+ document.getElementById("winner").style.display="block";
+
+ const history=document.getElementById("history");
+ if(history.children.length===1 &&
+ history.children[0].textContent.includes("Nenhum")){
+  history.innerHTML="";
+ }
+ const item=document.createElement("li");
+ item.textContent=winner+" — "+new Date().toLocaleString("pt-BR");
+ history.prepend(item);
+}
+
+function hideWinner(){
+ document.getElementById("winner").style.display="none";
+}
+</script>
+</body>
+</html>
